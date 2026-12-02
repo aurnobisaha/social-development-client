@@ -1,19 +1,58 @@
 
+"use client";
+
+import { useState, type FormEvent } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { authClient } from "@/lib/auth-client";
+import toast from "react-hot-toast";
 
 export default function LoginPage() {
+  const router = useRouter();
+  const [loading, setLoading] = useState(false);
+
+  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+
+    const formData = new FormData(e.currentTarget);
+
+    const email = formData.get("email") as string;
+    const password = formData.get("password") as string;
+
+    try {
+      setLoading(true);
+
+      const { data, error } = await authClient.signIn.email({
+        email,
+        password,
+      });
+
+      if (error) {
+        toast.error(error.message || "Login failed");
+        return;
+      }
+
+      if (data) {
+        toast.success("Login successful!");
+        router.push("/");
+        router.refresh();
+      }
+    } catch {
+      toast.error("Something went wrong. Please try again.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
   return (
     <main className="flex-1 flex items-center justify-center bg-gray-50 px-6 py-16">
       <div className="w-full max-w-md bg-white p-8 rounded-2xl shadow-md">
-
-        {/* Logo */}
         <div className="flex justify-center mb-4">
           <div className="w-12 h-12 bg-green-700 rounded-xl flex items-center justify-center text-white text-3xl">
             ♡
           </div>
         </div>
 
-        {/* Heading */}
         <h1 className="text-3xl font-bold text-gray-900 text-center mb-2">
           Welcome Back
         </h1>
@@ -22,8 +61,7 @@ export default function LoginPage() {
           Sign in to organize and join community events.
         </p>
 
-        {/* Login Form */}
-        <form className="space-y-5">
+        <form onSubmit={handleSubmit} className="space-y-5">
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">
               Email
@@ -54,24 +92,21 @@ export default function LoginPage() {
 
           <button
             type="submit"
-            className="w-full bg-green-700 text-white py-3 rounded-lg font-semibold hover:bg-green-800 transition"
+            disabled={loading}
+            className="w-full bg-green-700 text-white py-3 rounded-lg font-semibold hover:bg-green-800 transition disabled:bg-gray-400"
           >
-            Sign In →
+            {loading ? "Signing In..." : "Sign In →"}
           </button>
         </form>
 
-        {/* Divider */}
         <div className="flex items-center gap-4 my-6">
           <div className="flex-1 border-t border-gray-200"></div>
-
           <span className="text-xs text-gray-500 font-medium">
             OR CONTINUE WITH
           </span>
-
           <div className="flex-1 border-t border-gray-200"></div>
         </div>
 
-        {/* Google Login */}
         <button
           type="button"
           className="w-full border border-gray-300 rounded-lg py-3 flex items-center justify-center gap-3 font-medium text-gray-700 hover:bg-gray-50 transition"
@@ -98,11 +133,9 @@ export default function LoginPage() {
               d="M24 12.1c3 0 5.7 1 7.8 3.1l5.8-5.8A19.4 19.4 0 0 0 24 4 20 20 0 0 0 5.9 15l6.9 5.2c1.6-4.7 6-8.1 11.2-8.1z"
             />
           </svg>
-
           Continue with Google
         </button>
 
-        {/* Register Link */}
         <p className="text-center text-sm text-gray-600 mt-6">
           Don't have an account?{" "}
           <Link
@@ -116,4 +149,5 @@ export default function LoginPage() {
     </main>
   );
 }
+
 
