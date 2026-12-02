@@ -5,6 +5,8 @@ import Navbar from "@/components/Navbar";
 import "./globals.css";
 import { Toaster } from "react-hot-toast";
 
+
+
 const poppins = Poppins({
   variable: "--font-poppins",
   subsets: ["latin"],

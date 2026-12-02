@@ -65,20 +65,20 @@ const Navbar = () => {
             Home
           </Link>
 
-          {!isPending && user && (
-            <Link
-              href="/upcoming-events"
-              className="text-gray-700 hover:text-green-700 transition"
-            >
-              Upcoming Events
-            </Link>
-          )}
+          {/* Upcoming Events - Public Page */}
+          <Link
+            href="/upcoming-events"
+            className="text-gray-700 hover:text-green-700 transition"
+          >
+            Upcoming Events
+          </Link>
 
           {!isPending && (
             user ? (
               <div className="relative group">
                 <button
                   type="button"
+                  title={user.name}
                   className="flex items-center gap-2"
                 >
                   {user.image ? (
@@ -151,5 +151,6 @@ const Navbar = () => {
 };
 
 export default Navbar;
+
 
 
