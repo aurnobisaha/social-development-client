@@ -4,7 +4,7 @@ import { Poppins } from "next/font/google";
 import Navbar from "@/components/Navbar";
 import "./globals.css";
 import { Toaster } from "react-hot-toast";
-
+import Footer from "@/components/Footer";
 
 
 const poppins = Poppins({
@@ -30,6 +30,7 @@ export default function RootLayout({
         <Navbar />
         <Toaster position="top-right" />
         {children}
+        <Footer />
       </body>
     </html>
   );
