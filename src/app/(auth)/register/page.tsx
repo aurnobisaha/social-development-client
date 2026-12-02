@@ -58,12 +58,12 @@ export default function RegisterPage() {
       }
 
       if (data) {
-        toast.success("Registration successful!");
+        toast.success("Registration successful! Please login.");
 
-        router.push("/");
+        router.push("/login");
         router.refresh();
       }
-    } catch (error) {
+    } catch {
       toast.error("Something went wrong. Please try again.");
     } finally {
       setLoading(false);
@@ -193,6 +193,7 @@ export default function RegisterPage() {
     </main>
   );
 }
+
 
 
 

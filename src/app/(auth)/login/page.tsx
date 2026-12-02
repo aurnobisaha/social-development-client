@@ -10,7 +10,9 @@ import toast from "react-hot-toast";
 export default function LoginPage() {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
+  const [googleLoading, setGoogleLoading] = useState(false);
 
+  // Email and Password Login
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
@@ -41,6 +43,21 @@ export default function LoginPage() {
       toast.error("Something went wrong. Please try again.");
     } finally {
       setLoading(false);
+    }
+  };
+
+  // Google Login
+  const handleGoogleLogin = async () => {
+    try {
+      setGoogleLoading(true);
+
+      await authClient.signIn.social({
+        provider: "google",
+        callbackURL: "/",
+      });
+    } catch {
+      toast.error("Google login failed. Please try again.");
+      setGoogleLoading(false);
     }
   };
 
@@ -92,7 +109,7 @@ export default function LoginPage() {
 
           <button
             type="submit"
-            disabled={loading}
+            disabled={loading || googleLoading}
             className="w-full bg-green-700 text-white py-3 rounded-lg font-semibold hover:bg-green-800 transition disabled:bg-gray-400"
           >
             {loading ? "Signing In..." : "Sign In →"}
@@ -109,7 +126,9 @@ export default function LoginPage() {
 
         <button
           type="button"
-          className="w-full border border-gray-300 rounded-lg py-3 flex items-center justify-center gap-3 font-medium text-gray-700 hover:bg-gray-50 transition"
+          onClick={handleGoogleLogin}
+          disabled={googleLoading || loading}
+          className="w-full border border-gray-300 rounded-lg py-3 flex items-center justify-center gap-3 font-medium text-gray-700 hover:bg-gray-50 transition disabled:bg-gray-100"
         >
           <svg
             xmlns="http://www.w3.org/2000/svg"
@@ -133,7 +152,8 @@ export default function LoginPage() {
               d="M24 12.1c3 0 5.7 1 7.8 3.1l5.8-5.8A19.4 19.4 0 0 0 24 4 20 20 0 0 0 5.9 15l6.9 5.2c1.6-4.7 6-8.1 11.2-8.1z"
             />
           </svg>
-          Continue with Google
+
+          {googleLoading ? "Connecting to Google..." : "Continue with Google"}
         </button>
 
         <p className="text-center text-sm text-gray-600 mt-6">
@@ -149,5 +169,3 @@ export default function LoginPage() {
     </main>
   );
 }
-
-
