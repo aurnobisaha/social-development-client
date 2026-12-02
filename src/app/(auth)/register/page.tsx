@@ -7,16 +7,16 @@ import Link from "next/link";
 export default function RegisterPage() {
   const [password, setPassword] = useState("");
 
-  const hasMinLength = password.length >= 8;
+  const hasMinLength = password.length >= 6;
   const hasUppercase = /[A-Z]/.test(password);
   const hasLowercase = /[a-z]/.test(password);
-  const hasNumber = /[0-9]/.test(password);
+  //const hasNumber = /[0-9]/.test(password);
 
   const conditions = [
-    { label: "At least 8 characters", valid: hasMinLength },
+    { label: "At least 6 characters", valid: hasMinLength },
     { label: "At least one uppercase letter (A-Z)", valid: hasUppercase },
     { label: "At least one lowercase letter (a-z)", valid: hasLowercase },
-    { label: "At least one number (0-9)", valid: hasNumber },
+    //{ label: "At least one number (0-9)", valid: hasNumber },
   ];
 
   const isPasswordValid =
