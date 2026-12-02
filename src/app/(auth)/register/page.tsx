@@ -1,11 +1,11 @@
 
 "use client";
 
-import { useState } from "react";
+import { useState, type FormEvent } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { authClient } from "@/lib/auth-client";
 import toast from "react-hot-toast";
-import { useRouter } from "next/navigation";
 
 export default function RegisterPage() {
   const router = useRouter();
@@ -13,6 +13,7 @@ export default function RegisterPage() {
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
 
+  // Password validation
   const hasMinLength = password.length >= 6;
   const hasUppercase = /[A-Z]/.test(password);
   const hasLowercase = /[a-z]/.test(password);
@@ -26,7 +27,8 @@ export default function RegisterPage() {
   const isPasswordValid =
     hasMinLength && hasUppercase && hasLowercase;
 
-  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+  // Registration
+  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
     if (!isPasswordValid) {
@@ -57,10 +59,11 @@ export default function RegisterPage() {
 
       if (data) {
         toast.success("Registration successful!");
+
         router.push("/");
         router.refresh();
       }
-    } catch {
+    } catch (error) {
       toast.error("Something went wrong. Please try again.");
     } finally {
       setLoading(false);
@@ -70,6 +73,7 @@ export default function RegisterPage() {
   return (
     <main className="flex-1 flex items-center justify-center bg-gray-50 px-6 py-16">
       <div className="w-full max-w-md bg-white p-8 rounded-2xl shadow-sm">
+
         <h1 className="text-3xl font-bold text-gray-900 text-center mb-3">
           Create an Account
         </h1>
@@ -79,10 +83,13 @@ export default function RegisterPage() {
         </p>
 
         <form onSubmit={handleSubmit} className="space-y-5">
+
+          {/* Name */}
           <div>
             <label className="block text-sm font-medium mb-2">
               Full Name
             </label>
+
             <input
               type="text"
               name="name"
@@ -92,10 +99,12 @@ export default function RegisterPage() {
             />
           </div>
 
+          {/* Email */}
           <div>
             <label className="block text-sm font-medium mb-2">
               Email Address
             </label>
+
             <input
               type="email"
               name="email"
@@ -105,10 +114,12 @@ export default function RegisterPage() {
             />
           </div>
 
+          {/* Photo URL */}
           <div>
             <label className="block text-sm font-medium mb-2">
               Photo URL
             </label>
+
             <input
               type="url"
               name="photoURL"
@@ -118,6 +129,7 @@ export default function RegisterPage() {
             />
           </div>
 
+          {/* Password */}
           <div>
             <label className="block text-sm font-medium mb-2">
               Password
@@ -133,40 +145,55 @@ export default function RegisterPage() {
               className="w-full border border-gray-300 rounded-lg px-4 py-3 outline-none focus:ring-2 focus:ring-green-600"
             />
 
+            {/* Password Conditions */}
             <div className="mt-3 space-y-2">
               {conditions.map((condition, index) => (
                 <p
                   key={index}
                   className={`text-sm flex items-center gap-2 ${
-                    condition.valid ? "text-green-700" : "text-gray-500"
+                    condition.valid
+                      ? "text-green-700"
+                      : "text-gray-500"
                   }`}
                 >
-                  <span>{condition.valid ? "✓" : "○"}</span>
+                  <span>
+                    {condition.valid ? "✓" : "○"}
+                  </span>
+
                   {condition.label}
                 </p>
               ))}
             </div>
           </div>
 
+          {/* Register Button */}
           <button
             type="submit"
-            disabled={!isPasswordValid || loading}
+            disabled={loading}
             className="w-full bg-green-700 text-white py-3 rounded-lg font-semibold hover:bg-green-800 transition disabled:bg-gray-400 disabled:cursor-not-allowed"
           >
             {loading ? "Creating Account..." : "Register"}
           </button>
+
         </form>
 
+        {/* Login Link */}
         <p className="text-center text-gray-600 mt-6">
           Already have an account?{" "}
-          <Link href="/login" className="text-green-700 font-semibold">
+
+          <Link
+            href="/login"
+            className="text-green-700 font-semibold hover:underline"
+          >
             Login
           </Link>
         </p>
+
       </div>
     </main>
   );
 }
+
 
 
 
