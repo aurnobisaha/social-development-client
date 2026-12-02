@@ -20,7 +20,7 @@ export default function RegisterPage() {
   ];
 
   const isPasswordValid =
-    hasMinLength && hasUppercase && hasLowercase && hasNumber;
+    hasMinLength && hasUppercase && hasLowercase ;
 
   return (
     <main className="flex-1 flex items-center justify-center bg-gray-50 px-6 py-16">
