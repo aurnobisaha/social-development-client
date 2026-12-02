@@ -3,24 +3,69 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { authClient } from "@/lib/auth-client";
+import toast from "react-hot-toast";
+import { useRouter } from "next/navigation";
 
 export default function RegisterPage() {
+  const router = useRouter();
+
   const [password, setPassword] = useState("");
+  const [loading, setLoading] = useState(false);
 
   const hasMinLength = password.length >= 6;
   const hasUppercase = /[A-Z]/.test(password);
   const hasLowercase = /[a-z]/.test(password);
-  //const hasNumber = /[0-9]/.test(password);
 
   const conditions = [
     { label: "At least 6 characters", valid: hasMinLength },
     { label: "At least one uppercase letter (A-Z)", valid: hasUppercase },
     { label: "At least one lowercase letter (a-z)", valid: hasLowercase },
-    //{ label: "At least one number (0-9)", valid: hasNumber },
   ];
 
   const isPasswordValid =
-    hasMinLength && hasUppercase && hasLowercase ;
+    hasMinLength && hasUppercase && hasLowercase;
+
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+
+    if (!isPasswordValid) {
+      toast.error("Please fulfill all password requirements");
+      return;
+    }
+
+    const formData = new FormData(e.currentTarget);
+
+    const name = formData.get("name") as string;
+    const email = formData.get("email") as string;
+    const photoURL = formData.get("photoURL") as string;
+
+    try {
+      setLoading(true);
+
+      const { data, error } = await authClient.signUp.email({
+        name,
+        email,
+        password,
+        image: photoURL,
+      });
+
+      if (error) {
+        toast.error(error.message || "Registration failed");
+        return;
+      }
+
+      if (data) {
+        toast.success("Registration successful!");
+        router.push("/");
+        router.refresh();
+      }
+    } catch {
+      toast.error("Something went wrong. Please try again.");
+    } finally {
+      setLoading(false);
+    }
+  };
 
   return (
     <main className="flex-1 flex items-center justify-center bg-gray-50 px-6 py-16">
@@ -33,7 +78,7 @@ export default function RegisterPage() {
           Join our community and make a difference.
         </p>
 
-        <form className="space-y-5">
+        <form onSubmit={handleSubmit} className="space-y-5">
           <div>
             <label className="block text-sm font-medium mb-2">
               Full Name
@@ -105,10 +150,10 @@ export default function RegisterPage() {
 
           <button
             type="submit"
-            disabled={!isPasswordValid}
+            disabled={!isPasswordValid || loading}
             className="w-full bg-green-700 text-white py-3 rounded-lg font-semibold hover:bg-green-800 transition disabled:bg-gray-400 disabled:cursor-not-allowed"
           >
-            Register
+            {loading ? "Creating Account..." : "Register"}
           </button>
         </form>
 
@@ -122,5 +167,6 @@ export default function RegisterPage() {
     </main>
   );
 }
+
 
 
